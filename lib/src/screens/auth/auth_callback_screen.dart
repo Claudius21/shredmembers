@@ -48,12 +48,12 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
       return;
     }
 
-    if (token != null && type == 'magiclink') {
-      final success = await ref.read(authProvider.notifier).verifyMagicLink(token, 'magiclink');
+    if (token != null && type != null) {
+      final success = await ref.read(authProvider.notifier).verifyOtpLink(token, type);
       if (success && mounted) {
         if (context.mounted) context.go(AppRoutes.home);
       } else if (mounted) {
-        _showError('Magic link invalid or expired. Please try again.');
+        _showError('Link invalid or expired. Please try again.');
       }
       return;
     }

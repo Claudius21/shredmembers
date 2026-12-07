@@ -60,15 +60,18 @@ class AuthRepository {
 
   Future<void> signOut() => _client.auth.signOut();
 
-  Future<bool> verifyMagicLink(String token, String type) async {
+  Future<bool> verifyOtpLink(String token, String type) async {
     try {
       await _client.auth.verifyOTP(
         token: token,
-        type: type == 'magiclink' ? OtpType.magiclink : OtpType.signup,
+        type: OtpType.values.firstWhere(
+          (t) => t.name == type,
+          orElse: () => OtpType.magiclink,
+        ),
       );
       return true;
     } catch (e) {
-      debugPrint('Error verifying magic link: $e');
+      debugPrint('Error verifying OTP link: $e');
       return false;
     }
   }
@@ -83,16 +86,11 @@ class AuthRepository {
     }
   }
 
-  Future<void> sendMagicLink(String email) async {
-    await _client.auth.signInWithOtp(
-      email: email,
-      shouldCreateUser: true,
-      emailRedirectTo: 'https://shredmember.app/auth/callback',
-    );
-  }
-
   Future<void> resetPassword(String email) async {
-    await _client.auth.resetPasswordForEmail(email);
+    await _client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'https://shredmember.app/reset-password',
+    );
   }
 
   Future<AppUser?> getCurrentUser() async {

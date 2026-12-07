@@ -1,7 +1,6 @@
 // shredMembers billing page (Stripe checkout)
 var SUPABASE_URL = 'https://xcgfzunpvremqdlamvbw.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjZ2Z6dW5wdnJlbXFkbGFtdmJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2OTI4MTYsImV4cCI6MjA5NjI2ODgxNn0.AOI3_v-HJp2DpAd2uLv-4cvqUYKJ8wVMPQBqJFQ3mj4';
-var REDIRECT_URL = `${window.location.origin}${window.location.pathname}`;
 
 var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -11,6 +10,7 @@ let currentSession = null;
 const stepEmail = document.getElementById('step-email');
 const checkoutSection = document.getElementById('step-plan');
 const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('password');
 const btnEmail = document.getElementById('btn-email');
 const msgEmail = document.getElementById('msg-email');
 const btnCheckout = document.getElementById('btn-checkout');
@@ -41,9 +41,11 @@ async function init() {
 
     stepEmail.classList.remove('hidden');
     checkoutSection.classList.add('hidden');
-    btnEmail.addEventListener('click', sendMagicLink);
-    emailInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendMagicLink();
+    btnEmail.addEventListener('click', signIn);
+    [emailInput, passwordInput].forEach((input) => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') signIn();
+      });
     });
   } catch (e) {
     showMessage(msgEmail, 'Fehler beim Laden: ' + e.message);
@@ -54,33 +56,35 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-async function sendMagicLink() {
+async function signIn() {
   const email = emailInput.value.trim();
+  const password = passwordInput.value;
   if (!email || !isValidEmail(email)) {
     showMessage(msgEmail, 'Bitte gib eine gültige E-Mail-Adresse ein.');
+    return;
+  }
+  if (!password) {
+    showMessage(msgEmail, 'E-Mail oder Passwort ist falsch.');
     return;
   }
 
   setLoading(btnEmail, true);
   showMessage(msgEmail, '');
 
-  const { error } = await supabaseClient.auth.signInWithOtp({
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
     email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: REDIRECT_URL,
-    },
+    password,
   });
 
   setLoading(btnEmail, false);
 
-  if (error) {
-    showMessage(msgEmail, 'Registrierung momentan nicht möglich. Bitte versuche es in wenigen Minuten erneut.');
+  if (error || !data?.session) {
+    showMessage(msgEmail, 'E-Mail oder Passwort ist falsch.');
     return;
   }
 
-  showMessage(msgEmail, 'Wir haben dir einen Login-Link geschickt. Öffne die E-Mail und klicke den Link.', true);
-  btnEmail.textContent = 'Link gesendet';
+  currentSession = data.session;
+  showPlanStep(data.session.user.email);
 }
 
 async function showPlanStep(email) {

@@ -137,14 +137,14 @@ VALUES ('VIP50', 50, 'coupon_xxx');
 ### 5.2 Testablauf Web
 
 1. **Registrierung** → Automatisch 30 Tage Trial
-2. **Landing Page** `shredmember.app` → E-Mail eingeben, Magic Link erhalten
+2. **Landing Page** `shredmember.app` → Mit E-Mail + Passwort anmelden
 3. **shredmember.app/billing** → Plan wählen und Stripe Checkout
 4. **Zugriff** automatisch freigeschaltet
 
 ### 5.3 Testablauf App
 
 1. **App installieren** (kostenlos im Store)
-2. **Magic Link** in App anfordern
+2. **Anmelden** mit E-Mail + Passwort
 3. **App nutzen** (Trial oder aktives Abo wird erkannt)
 4. Für Upgrade: E-Mail mit Hinweis auf `shredmember.app/billing` nutzen
 
@@ -208,5 +208,5 @@ User können in `SubscriptionManagementScreen`:
 
 - **App ist kostenlos**: Die App wird als Free App in Google Play & App Store eingereicht
 - **Web-Zahlung**: Bezahlung läuft ausschließlich über `shredmember.app/billing`
-- **E-Mail Marketing**: Magic Link E-Mail verweist auf `shredmember.app/billing` (erlaubt, weil außerhalb der App)
+- **E-Mail Marketing**: Upgrade-E-Mails verweisen auf `shredmember.app/billing` (erlaubt, weil außerhalb der App)
 - **Store-Richtlinien**: App enthält keine externen Bezahlungslinks, keine Preisvergleiche, keine "hier günstiger"-Hinweise

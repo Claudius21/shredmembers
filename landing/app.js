@@ -7,9 +7,10 @@ var TRANSLATIONS = {
     subtitle: 'Voller Zugriff auf alle Trainingspläne, Progress-Tracking und Premium-Features.',
     emailLabel: 'E-Mail-Adresse',
     emailPlaceholder: 'deine@email.com',
-    sendLink: 'Magic Link senden',
-    linkSent: 'Link gesendet',
-    linkSentMsg: 'Wir haben dir einen Login-Link geschickt. Öffne die E-Mail und klicke den Link, um fortzufahren.',
+    signIn: 'Anmelden',
+    passwordPlaceholder: 'Passwort',
+    forgotPassword: 'Passwort vergessen?',
+    wrongCredentials: 'E-Mail oder Passwort ist falsch.',
     invalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     loadError: 'Fehler beim Laden: ',
     signupError: 'Registrierung momentan nicht möglich. Bitte versuche es in wenigen Minuten erneut oder nutze eine bereits registrierte E-Mail-Adresse.',
@@ -44,9 +45,10 @@ var TRANSLATIONS = {
     subtitle: 'Full access to all training plans, progress tracking and premium features.',
     emailLabel: 'Email address',
     emailPlaceholder: 'your@email.com',
-    sendLink: 'Send Magic Link',
-    linkSent: 'Link sent',
-    linkSentMsg: 'We sent you a login link. Open your email and click the link to continue.',
+    signIn: 'Sign in',
+    passwordPlaceholder: 'Password',
+    forgotPassword: 'Forgot password?',
+    wrongCredentials: 'Incorrect email or password.',
     invalidEmail: 'Please enter a valid email address.',
     loadError: 'Loading error: ',
     signupError: 'Registration currently unavailable. Please try again in a few minutes or use an already registered email address.',
@@ -81,9 +83,10 @@ var TRANSLATIONS = {
     subtitle: 'Accès complet à tous les plans d\'entraînement, suivi des progrès et fonctionnalités premium.',
     emailLabel: 'Adresse e-mail',
     emailPlaceholder: 'ton@email.com',
-    sendLink: 'Envoyer le Magic Link',
-    linkSent: 'Lien envoyé',
-    linkSentMsg: 'Nous t\'avons envoyé un lien de connexion. Ouvre ton e-mail et clique sur le lien pour continuer.',
+    signIn: 'Se connecter',
+    passwordPlaceholder: 'Mot de passe',
+    forgotPassword: 'Mot de passe oublié ?',
+    wrongCredentials: 'E-mail ou mot de passe incorrect.',
     invalidEmail: 'Veuillez entrer une adresse e-mail valide.',
     loadError: 'Erreur de chargement: ',
     signupError: 'Inscription momentanément indisponible. Veuillez réessayer dans quelques minutes ou utiliser une adresse déjà enregistrée.',
@@ -118,9 +121,10 @@ var TRANSLATIONS = {
     subtitle: 'Acceso completo a todos los planes de entrenamiento, seguimiento de progreso y funciones premium.',
     emailLabel: 'Dirección de correo electrónico',
     emailPlaceholder: 'tu@email.com',
-    sendLink: 'Enviar Magic Link',
-    linkSent: 'Enlace enviado',
-    linkSentMsg: 'Te hemos enviado un enlace de inicio de sesión. Abre tu correo y haz clic en el enlace para continuar.',
+    signIn: 'Iniciar sesión',
+    passwordPlaceholder: 'Contraseña',
+    forgotPassword: '¿Olvidaste tu contraseña?',
+    wrongCredentials: 'Correo o contraseña incorrectos.',
     invalidEmail: 'Por favor, introduce una dirección de correo electrónico válida.',
     loadError: 'Error al cargar: ',
     signupError: 'El registro no está disponible en este momento. Inténtalo de nuevo en unos minutos o utiliza una dirección de correo electrónico ya registrada.',
@@ -155,9 +159,10 @@ var TRANSLATIONS = {
     subtitle: 'Accesso completo a tutti i piani di allenamento, monitoraggio dei progressi e funzionalità premium.',
     emailLabel: 'Indirizzo e-mail',
     emailPlaceholder: 'tua@email.com',
-    sendLink: 'Invia Magic Link',
-    linkSent: 'Link inviato',
-    linkSentMsg: 'Ti abbiamo inviato un link di accesso. Apri la tua e-mail e clicca sul link per continuare.',
+    signIn: 'Accedi',
+    passwordPlaceholder: 'Password',
+    forgotPassword: 'Password dimenticata?',
+    wrongCredentials: 'E-mail o password errati.',
     invalidEmail: 'Inserisci un indirizzo e-mail valido.',
     loadError: 'Errore di caricamento: ',
     signupError: 'Registrazione momentaneamente non disponibile. Riprova tra qualche minuto o usa un indirizzo già registrato.',
@@ -211,7 +216,6 @@ var t = TRANSLATIONS[getLang()];
 
 var SUPABASE_URL = 'https://xcgfzunpvremqdlamvbw.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjZ2Z6dW5wdnJlbXFkbGFtdmJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2OTI4MTYsImV4cCI6MjA5NjI2ODgxNn0.AOI3_v-HJp2DpAd2uLv-4cvqUYKJ8wVMPQBqJFQ3mj4';
-var REDIRECT_URL = `${window.location.origin}${window.location.pathname}`;
 
 var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -221,7 +225,9 @@ let currentSession = null;
 const stepEmail = document.getElementById('step-email');
 const checkoutSection = document.getElementById('step-plan');
 const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('password');
 const btnEmail = document.getElementById('btn-email');
+const forgotLink = document.getElementById('link-forgot');
 const msgEmail = document.getElementById('msg-email');
 const btnLogout = document.getElementById('btn-logout');
 const msgPlan = document.getElementById('msg-plan');
@@ -233,7 +239,9 @@ function applyTranslations() {
   document.querySelector('.subtitle').textContent = t.subtitle;
   document.querySelector('label[for="email"]') && (document.querySelector('label[for="email"]').textContent = t.emailLabel);
   emailInput.placeholder = t.emailPlaceholder;
-  btnEmail.textContent = t.sendLink;
+  passwordInput.placeholder = t.passwordPlaceholder;
+  btnEmail.textContent = t.signIn;
+  if (forgotLink) forgotLink.textContent = t.forgotPassword;
   btnLogout.textContent = t.otherEmail;
   const iosLink = document.getElementById('ios-link');
   const androidLink = document.getElementById('android-link');
@@ -307,11 +315,13 @@ async function init() {
 
     stepEmail.classList.remove('hidden');
     checkoutSection.classList.add('hidden');
-    btnEmail.addEventListener('click', sendMagicLink);
-    emailInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendMagicLink();
+    btnEmail.addEventListener('click', signIn);
+    [emailInput, passwordInput].forEach((input) => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') signIn();
+      });
     });
-    console.log('[WEB] email listeners attached');
+    console.log('[WEB] login listeners attached');
   } catch (e) {
     console.error('[WEB] init error:', e);
     showMessage(msgEmail, t.loadError + e.message);
@@ -323,42 +333,38 @@ function isValidEmail(email) {
   return regex.test(email);
 }
 
-async function sendMagicLink() {
+async function signIn() {
   const email = emailInput.value.trim();
-  console.log('[WEB] sendMagicLink clicked for', email);
+  const password = passwordInput.value;
+  console.log('[WEB] signIn clicked for', email);
 
   if (!email || !isValidEmail(email)) {
     showMessage(msgEmail, t.invalidEmail);
+    return;
+  }
+  if (!password) {
+    showMessage(msgEmail, t.wrongCredentials);
     return;
   }
 
   setLoading(btnEmail, true);
   showMessage(msgEmail, '');
 
-  const { error } = await supabaseClient.auth.signInWithOtp({
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
     email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: REDIRECT_URL,
-    },
+    password,
   });
 
   setLoading(btnEmail, false);
 
-  if (error) {
-    console.error('[WEB] signInWithOtp error:', error);
-    const errorText = typeof error === 'object'
-      ? (error.message || error.msg || JSON.stringify(error))
-      : String(error);
-    const isEmptyError = !errorText || errorText === '{}' || errorText === '{}';
-    const displayError = isEmptyError ? t.signupError : 'Fehler: ' + errorText;
-    showMessage(msgEmail, displayError);
+  if (error || !data?.session) {
+    console.error('[WEB] signInWithPassword error:', error);
+    showMessage(msgEmail, t.wrongCredentials);
     return;
   }
 
-  console.log('[WEB] magic link sent');
-  showMessage(msgEmail, t.linkSentMsg, true);
-  btnEmail.textContent = t.linkSent;
+  currentSession = data.session;
+  showPlanStep(data.session.user.email);
 }
 
 async function checkTrialStatus() {
@@ -421,7 +427,7 @@ function setLoading(btn, loading) {
   if (loading) {
     btn.innerHTML = `<span class="spinner"></span>${t.loading}`;
   } else if (btn === btnEmail) {
-    btn.textContent = t.sendLink;
+    btn.textContent = t.signIn;
   }
 }
 
