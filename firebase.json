@@ -50,6 +50,10 @@
           "destination": "/reset-password.html"
         },
         {
+          "source": "/terms",
+          "destination": "/terms.html"
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
