@@ -1,11 +1,12 @@
 {
+    "id": "/",
     "name": "shredMembers",
     "short_name": "shredMembers",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Modern Fitness Tracking App.",
+    "background_color": "#0a0a0a",
+    "theme_color": "#0a0a0a",
+    "description": "Train Smarter. Build workout plans and track every session with precision.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

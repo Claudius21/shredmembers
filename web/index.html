@@ -44,6 +44,15 @@
     <h1>Shred<span>Members</span></h1>
     <p>Loading app...</p>
   </div>
+  <script>
+    const serviceWorkerVersion = {{flutter_service_worker_version}};
+    window.addEventListener('load', function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('flutter_service_worker.js?v=' + serviceWorkerVersion);
+        navigator.serviceWorker.register('sw.js');
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
