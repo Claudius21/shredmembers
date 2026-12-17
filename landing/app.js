@@ -10,6 +10,11 @@ var TRANSLATIONS = {
     signIn: 'Anmelden',
     passwordPlaceholder: 'Passwort',
     forgotPassword: 'Passwort vergessen?',
+    noAccount: 'Noch kein Konto?',
+    signUp: 'Registrieren',
+    hasAccount: 'Bereits ein Konto?',
+    signupConfirm: 'Registrierung erfolgreich! Bitte bestätige deine E-Mail-Adresse über den Link in der Mail und melde dich danach hier an.',
+    passwordShort: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
     wrongCredentials: 'E-Mail oder Passwort ist falsch.',
     invalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     loadError: 'Fehler beim Laden: ',
@@ -49,6 +54,11 @@ var TRANSLATIONS = {
     signIn: 'Sign in',
     passwordPlaceholder: 'Password',
     forgotPassword: 'Forgot password?',
+    noAccount: "Don't have an account?",
+    signUp: 'Sign up',
+    hasAccount: 'Already have an account?',
+    signupConfirm: 'Registration successful! Please confirm your email address via the link in the email, then sign in here.',
+    passwordShort: 'Password must be at least 6 characters.',
     wrongCredentials: 'Incorrect email or password.',
     invalidEmail: 'Please enter a valid email address.',
     loadError: 'Loading error: ',
@@ -88,6 +98,11 @@ var TRANSLATIONS = {
     signIn: 'Se connecter',
     passwordPlaceholder: 'Mot de passe',
     forgotPassword: 'Mot de passe oublié ?',
+    noAccount: 'Pas encore de compte ?',
+    signUp: "S'inscrire",
+    hasAccount: 'Déjà un compte ?',
+    signupConfirm: 'Inscription réussie ! Confirme ton adresse e-mail via le lien dans le mail, puis connecte-toi ici.',
+    passwordShort: 'Le mot de passe doit contenir au moins 6 caractères.',
     wrongCredentials: 'E-mail ou mot de passe incorrect.',
     invalidEmail: 'Veuillez entrer une adresse e-mail valide.',
     loadError: 'Erreur de chargement: ',
@@ -127,6 +142,11 @@ var TRANSLATIONS = {
     signIn: 'Iniciar sesión',
     passwordPlaceholder: 'Contraseña',
     forgotPassword: '¿Olvidaste tu contraseña?',
+    noAccount: '¿No tienes cuenta?',
+    signUp: 'Regístrate',
+    hasAccount: '¿Ya tienes cuenta?',
+    signupConfirm: '¡Registro exitoso! Confirma tu correo electrónico con el enlace del mail y luego inicia sesión aquí.',
+    passwordShort: 'La contraseña debe tener al menos 6 caracteres.',
     wrongCredentials: 'Correo o contraseña incorrectos.',
     invalidEmail: 'Por favor, introduce una dirección de correo electrónico válida.',
     loadError: 'Error al cargar: ',
@@ -166,6 +186,11 @@ var TRANSLATIONS = {
     signIn: 'Accedi',
     passwordPlaceholder: 'Password',
     forgotPassword: 'Password dimenticata?',
+    noAccount: 'Non hai un account?',
+    signUp: 'Registrati',
+    hasAccount: 'Hai già un account?',
+    signupConfirm: 'Registrazione riuscita! Conferma il tuo indirizzo e-mail tramite il link nella mail, poi accedi qui.',
+    passwordShort: 'La password deve contenere almeno 6 caratteri.',
     wrongCredentials: 'E-mail o password errati.',
     invalidEmail: 'Inserisci un indirizzo e-mail valido.',
     loadError: 'Errore di caricamento: ',
@@ -226,6 +251,7 @@ var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KE
 
 let selectedPrice = 'yearly';
 let currentSession = null;
+let signupMode = false;
 
 const stepEmail = document.getElementById('step-email');
 const checkoutSection = document.getElementById('step-plan');
@@ -233,6 +259,9 @@ const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('password');
 const btnEmail = document.getElementById('btn-email');
 const forgotLink = document.getElementById('link-forgot');
+const forgotRow = document.getElementById('forgot-row');
+const signupToggleText = document.getElementById('signup-toggle-text');
+const signupToggleLink = document.getElementById('link-signup-toggle');
 const msgEmail = document.getElementById('msg-email');
 const btnLogout = document.getElementById('btn-logout');
 const msgPlan = document.getElementById('msg-plan');
@@ -245,8 +274,10 @@ function applyTranslations() {
   document.querySelector('label[for="email"]') && (document.querySelector('label[for="email"]').textContent = t.emailLabel);
   emailInput.placeholder = t.emailPlaceholder;
   passwordInput.placeholder = t.passwordPlaceholder;
-  btnEmail.textContent = t.signIn;
+  btnEmail.textContent = signupMode ? t.signUp : t.signIn;
   if (forgotLink) forgotLink.textContent = t.forgotPassword;
+  if (signupToggleText) signupToggleText.textContent = signupMode ? t.hasAccount : t.noAccount;
+  if (signupToggleLink) signupToggleLink.textContent = signupMode ? t.signIn : t.signUp;
   btnLogout.textContent = t.otherEmail;
   const iosLink = document.getElementById('ios-link');
   const androidLink = document.getElementById('android-link');
@@ -321,10 +352,19 @@ async function init() {
 
     stepEmail.classList.remove('hidden');
     checkoutSection.classList.add('hidden');
-    btnEmail.addEventListener('click', signIn);
+    btnEmail.addEventListener('click', submitAuth);
+    if (signupToggleLink) {
+      signupToggleLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signupMode = !signupMode;
+        showMessage(msgEmail, '');
+        if (forgotRow) forgotRow.style.display = signupMode ? 'none' : '';
+        applyTranslations();
+      });
+    }
     [emailInput, passwordInput].forEach((input) => {
       input.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') signIn();
+        if (e.key === 'Enter') submitAuth();
       });
     });
     console.log('[WEB] login listeners attached');
@@ -337,6 +377,53 @@ async function init() {
 function isValidEmail(email) {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return regex.test(email);
+}
+
+function submitAuth() {
+  if (signupMode) {
+    signUp();
+  } else {
+    signIn();
+  }
+}
+
+async function signUp() {
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  console.log('[WEB] signUp clicked for', email);
+
+  if (!email || !isValidEmail(email)) {
+    showMessage(msgEmail, t.invalidEmail);
+    return;
+  }
+  if (password.length < 6) {
+    showMessage(msgEmail, t.passwordShort);
+    return;
+  }
+
+  setLoading(btnEmail, true);
+  showMessage(msgEmail, '');
+
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+
+  setLoading(btnEmail, false);
+
+  if (error) {
+    console.error('[WEB] signUp error:', error);
+    showMessage(msgEmail, t.signupError);
+    return;
+  }
+
+  if (data?.session) {
+    currentSession = data.session;
+    showPlanStep(data.session.user.email);
+    return;
+  }
+
+  signupMode = false;
+  if (forgotRow) forgotRow.style.display = '';
+  applyTranslations();
+  showMessage(msgEmail, t.signupConfirm, true);
 }
 
 async function signIn() {
@@ -433,7 +520,7 @@ function setLoading(btn, loading) {
   if (loading) {
     btn.innerHTML = `<span class="spinner"></span>${t.loading}`;
   } else if (btn === btnEmail) {
-    btn.textContent = t.signIn;
+    btn.textContent = signupMode ? t.signUp : t.signIn;
   }
 }
 
